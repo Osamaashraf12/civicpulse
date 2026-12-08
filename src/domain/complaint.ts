@@ -1,0 +1,43 @@
+export type ComplaintStatus =
+  | "submitted"
+  | "ai_processing"
+  | "blocked"
+  | "under_review"
+  | "need_more_information"
+  | "approved"
+  | "under_resolution"
+  | "resolved"
+  | "closed"
+  | "rejected"
+  | "reopened";
+
+export type GeoPoint = {
+  latitude: number;
+  longitude: number;
+};
+
+export type InformationRequest = {
+  id: string;
+  message: string;
+  requestedAt: string;
+  reply?: string;
+  repliedAt?: string;
+};
+
+export type Complaint = {
+  id: string;
+  description: string;
+  status: ComplaintStatus;
+  statusReason?: string;
+  infoRequest?: InformationRequest;
+  photos: string[];
+  location: GeoPoint;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type NewComplaintInput = {
+  description: string;
+  photoUris: string[];
+  location: GeoPoint;
+};

@@ -1,107 +1,64 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, fontFamily, radius, spacing, typography } from "@/theme";
+import { seedComplaints } from "@/api/mock/seed";
+import { statusConfig } from "@/domain/statusConfig";
 
 export default function Index() {
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.introduction}>
-          <Text style={styles.title}>CivicPulse</Text>
-          <Text style={styles.body}>
-            A shared design system for the resident app.
-          </Text>
-          <Text style={styles.caption}>
-            Theme and Inter font loading test
-          </Text>
-        </View>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+    >
+      <Text style={styles.heading}>Seed Complaints</Text>
 
-        <View style={styles.primaryBox}>
-          <Text style={styles.primaryLabel}>Primary color test</Text>
-        </View>
+      {seedComplaints.map((complaint) => (
+        <View key={complaint.id} style={styles.complaintRow}>
+          <Text style={styles.description}>
+            {complaint.description}
+          </Text>
 
-        <View style={styles.fontSamples}>
-          <Text style={styles.sampleRegular}>
-            400 Regular — The quick brown fox jumps over the lazy dog.
-          </Text>
-          <Text style={styles.sampleMedium}>
-            500 Medium — The quick brown fox jumps over the lazy dog.
-          </Text>
-          <Text style={styles.sampleSemiBold}>
-            600 SemiBold — The quick brown fox jumps over the lazy dog.
-          </Text>
-          <Text style={styles.sampleBold}>
-            700 Bold — The quick brown fox jumps over the lazy dog.
-          </Text>
-          <Text style={styles.sampleExtraBold}>
-            800 ExtraBold — The quick brown fox jumps over the lazy dog.
+          <Text style={styles.status}>
+            {statusConfig[complaint.status].label}
           </Text>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      ))}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: "#FFFFFF",
   },
-  content: {
-    padding: spacing.xl,
-    gap: spacing.xl,
+
+  container: {
+    padding: 20,
   },
-  introduction: {
-    gap: spacing.sm,
+
+  heading: {
+    fontSize: 24,
+    fontWeight: "700",
+    marginBottom: 20,
   },
-  title: {
-    ...typography.title,
-    color: colors.text,
+
+  complaintRow: {
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#E6E9ED",
+    borderRadius: 12,
   },
-  body: {
-    ...typography.body,
-    color: colors.textSecondary,
+
+  description: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#202938",
+    marginBottom: 8,
   },
-  caption: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
-  primaryBox: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-  },
-  primaryLabel: {
-    ...typography.label,
-    color: colors.textOnPrimary,
-  },
-  fontSamples: {
-    gap: spacing.md,
-  },
-  sampleRegular: {
-    ...typography.body,
-    fontFamily: fontFamily.regular,
-    color: colors.text,
-  },
-  sampleMedium: {
-    ...typography.body,
-    fontFamily: fontFamily.medium,
-    color: colors.text,
-  },
-  sampleSemiBold: {
-    ...typography.body,
-    fontFamily: fontFamily.semiBold,
-    color: colors.text,
-  },
-  sampleBold: {
-    ...typography.body,
-    fontFamily: fontFamily.bold,
-    color: colors.text,
-  },
-  sampleExtraBold: {
-    ...typography.body,
-    fontFamily: fontFamily.extraBold,
-    color: colors.text,
+
+  status: {
+    fontSize: 13,
+    color: "#0B4F8A",
   },
 });
