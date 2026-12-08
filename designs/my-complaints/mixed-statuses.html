@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="CivicPulse Resident — My complaints / List with mixed statuses">
+  <title>My complaints — List with mixed statuses</title>
+  <style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #17212B; }
+* { box-sizing: border-box; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+button { font-family: inherit; cursor: pointer; }
+a { text-decoration: none; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i16 { width: 16px; height: 16px; } .i20 { width: 20px; height: 20px; } .i32 { width: 32px; height: 32px; } .i40 { width: 40px; height: 40px; }
+.board { background: #EDF0F2; padding: 48px 64px; display: flex; flex-direction: column; gap: 28px; }
+.board h1 { font-size: 28px; line-height: 36px; font-weight: 700; }
+.board .sub { font-size: 16px; line-height: 24px; color: #5B6773; margin-top: 4px; }
+.row { display: flex; gap: 56px; align-items: flex-start; }
+.cap { font-size: 16px; font-weight: 600; line-height: 24px; margin-bottom: 12px; }
+.cap span { color: #5B6773; font-weight: 400; }
+.phone { width: 390px; height: 844px; background: #F6F7F8; border-radius: 28px; box-shadow: 0 0 0 1px #C9D1D8, 0 10px 30px rgba(23,33,43,.10); position: relative; overflow: hidden; display: flex; flex-direction: column; font-size: 16px; line-height: 24px; color: #17212B; }
+.ttl { font-size: 24px; line-height: 32px; font-weight: 700; }
+.sh { font-size: 18px; line-height: 24px; font-weight: 600; }
+.cp { font-size: 13px; line-height: 18px; color: #5B6773; }
+.ibtn { width: 48px; height: 48px; border-radius: 24px; border: 0; background: transparent; color: #17212B; display: flex; align-items: center; justify-content: center; flex: none; }
+.btn { width: 100%; height: 52px; border-radius: 12px; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; }
+.bp { background: #0F6E6E; color: #fff; }
+.bs { background: #fff; color: #0F6E6E; border-color: #0F6E6E; }
+.bdg { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.b-sub { background: #E6E9ED; color: #3A4450; } .b-ai, .b-rev { background: #E1EEFB; color: #0B4F8A; } .b-blk, .b-rej { background: #FCE8E6; color: #B42318; }
+.b-app { background: #DDF0EE; color: #0B5A5A; } .b-need { background: #FFF1CC; color: #7A4B00; } .b-res { background: #EDE7F8; color: #5A2E98; }
+.b-ok { background: #DDF3E4; color: #166534; } .b-cls { background: #3A4450; color: #fff; } .b-reo { background: #FFE8D6; color: #9A3412; }
+.spin { animation: sp 1s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.card { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #E1E5EA; padding: 12px; display: flex; gap: 12px; flex: none; }
+.th { width: 72px; height: 72px; border-radius: 8px; flex: none; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.9); }
+.g1 { background: linear-gradient(135deg, #8DBDBD, #3E8585); } .g2 { background: linear-gradient(135deg, #B9C7D8, #6C85A6); } .g0 { background: #E1E5EA; color: #5B6773; }
+.cb { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.d2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 500; line-height: 22px; }
+.mr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.emp { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 32px 40px; }
+.emp .ring { width: 88px; height: 88px; border-radius: 44px; background: #E3F1F1; color: #0F6E6E; display: flex; align-items: center; justify-content: center; }
+.emp .ring.er { background: #FCE8E6; color: #B42318; }
+.emp h3 { font-size: 24px; line-height: 32px; font-weight: 700; }
+.emp p { color: #5B6773; }
+.tabs { height: 72px; flex: none; background: #fff; border-top: 1px solid #E1E5EA; display: flex; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: #5B6773; border: 0; background: none; }
+.tab.on { color: #0F6E6E; font-weight: 700; box-shadow: inset 0 3px 0 #0F6E6E; }
+.sk { background: linear-gradient(90deg, #E4E8EC 25%, #EEF1F3 50%, #E4E8EC 75%); background-size: 200% 100%; animation: sh 1.4s infinite; border-radius: 6px; }
+@keyframes sh { to { background-position: -200% 0; } }
+.scrim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(23,33,43,.45); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 16px; }
+.hd { width: 40px; height: 5px; border-radius: 3px; background: #C9D1D8; margin: 0 auto; }
+.hdr { height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; }
+.acct { box-shadow: inset 0 0 0 1.5px #7C8896; background: #fff; }
+.list { flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 12px; }
+.act { flex: none; padding: 12px 16px; background: #F6F7F8; border-top: 1px solid #E1E5EA; }
+.avatar { width: 56px; height: 56px; border-radius: 28px; background: #E3F1F1; color: #0F6E6E; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+.scrim { z-index: 5; background: rgba(23,33,43,.30); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.sheet { z-index: 6; background: linear-gradient(180deg, rgba(255,255,255,.82) 0%, rgba(255,255,255,.72) 100%); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid rgba(15,110,110,.22); border-bottom: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 -12px 32px rgba(15,110,110,.14); }
+.sheet::before { content: ""; position: absolute; left: -20px; right: -20px; top: -64px; height: 90px; pointer-events: none; z-index: -1; filter: blur(10px); background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(79,163,163,.20) 0%, rgba(79,163,163,0) 100%); }
+.sheet .hd { background: rgba(15,110,110,.28); }
+.avatar { background: rgba(15,110,110,.10); box-shadow: inset 0 0 0 1px rgba(15,110,110,.22), inset 0 1px 0 rgba(255,255,255,.9); }
+
+
+/* Standalone single-screen presentation */
+html, body { margin: 0; min-height: 100%; }
+body { background: #EDF0F2; }
+.export-canvas { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 32px 20px; box-sizing: border-box; }
+.export-card { display: flex; flex-direction: column; align-items: flex-start; }
+.export-caption { margin: 0 0 12px; }
+@media (max-width: 430px) {
+  .export-canvas { padding: 0; background: #F6F7F8; align-items: flex-start; justify-content: flex-start; }
+  .export-caption { display: none; }
+  .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .screen { width: 100vw; height: 100dvh; }
+}
+</style>
+</head>
+<body>
+<main class="export-canvas"><div class="export-card"><p class="cap export-caption">List with mixed statuses</p><div class="phone">
+<div class="hdr"><h2 class="ttl">My complaints</h2><button aria-label="Account" class="ibtn acct"><svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></button></div>
+<div class="list">
+<div class="card"><div class="th g1"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Street light is out next to Gate 2</p><div class="mr"><span class="bdg b-ai"><svg aria-hidden="true" class="ic i16 spin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>AI Processing</span><span class="cp">Dec 4</span></div></div></div>
+<div class="card"><div class="th g2"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Water leaking from the ceiling of the Building 4 garage</p><div class="mr"><span class="bdg b-rev"><svg aria-hidden="true" class="ic i16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>Under Review</span><span class="cp">Dec 2</span></div></div></div>
+<div class="card"><div class="th g1"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Broken bench near the children’s playground</p><div class="mr"><span class="bdg b-need"><svg aria-hidden="true" class="ic i16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.7-2.5 2-2.5 3.5M12 17v.01"></path></svg>Need More Information</span><span class="cp">Dec 1</span></div></div></div>
+<div class="card"><div class="th g2"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Garbage not collected behind Block C for three days</p><div class="mr"><span class="bdg b-ok"><svg aria-hidden="true" class="ic i16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l3 3 5-6"></path></svg>Resolved</span><span class="cp">Nov 25</span></div></div></div>
+<div class="card"><div class="th g1"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Please repaint the inside of my apartment</p><div class="mr"><span class="bdg b-rej"><svg aria-hidden="true" class="ic i16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>Rejected</span><span class="cp">Nov 17</span></div></div></div>
+<div class="card"><div class="th g0"><svg aria-hidden="true" class="ic i32" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 8"></path></svg></div><div class="cb"><p class="d2">Hello, just testing</p><div class="mr"><span class="bdg b-blk"><svg aria-hidden="true" class="ic i16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>Blocked</span><span class="cp">Nov 12</span></div></div></div>
+</div>
+<div class="act"><button class="btn bp"><svg aria-hidden="true" class="ic i20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>New complaint</button></div>
+<div class="tabs"><button class="tab on"><svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><rect height="18" rx="2" width="14" x="5" y="3"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>My complaints</button><button class="tab"><svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Notifications</button></div>
+</div></div></main>
+</body>
+</html>
