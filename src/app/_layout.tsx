@@ -1,4 +1,5 @@
 import { fontFamily } from "@/theme";
+
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -6,14 +7,29 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
+
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+
 // Keep splash screen visible while loading fonts.
 // This call belongs outside the component so it runs before the first render.
 void SplashScreen.preventAutoHideAsync();
+
+// Create one QueryClient for the entire application.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -42,5 +58,9 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Stack />
+    </QueryClientProvider>
+  );
 }
