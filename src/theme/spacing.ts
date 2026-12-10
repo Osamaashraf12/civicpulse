@@ -24,4 +24,14 @@ export const sizes = {
   control: 52,
   header: 56,
   tabBar: 72,
+  thumbnail: 72,
+} as const;
+
+// Icon sizes for use in buttons, badges, etc.
+export const iconSizes = {
+  xs: 16,
+  sm: 20,
+  md: 24,
+  lg: 32,
+  xl: 40,
 } as const;

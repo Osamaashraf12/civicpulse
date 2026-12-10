@@ -1,112 +1,256 @@
-import { useState } from "react";
-
+import { useState, type ReactNode } from "react";
 import {
-  Button,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 
-import { mockSettings } from "@/api/mock/settings";
-import { isApiError } from "@/domain/errors";
+import { Button } from "@/components/ui/Button";
+import { Icon, iconNames } from "@/components/ui/Icon";
+import { StateView } from "@/components/ui/StateView";
+
+import { ComplaintCard } from "@/components/complaint/ComplaintCard";
+import { ComplaintCardSkeleton } from "@/components/complaint/ComplaintCardSkeleton";
+import { StatusBadge } from "@/components/complaint/StatusBadge";
+
+import type { ComplaintStatus } from "@/domain/complaint";
 import { statusConfig } from "@/domain/statusConfig";
+
+import { mockSettings } from "@/api/mock/settings";
 import { useComplaints } from "@/hooks/complaints";
 
-// Convert an unknown error into readable text.
-function describeError(error: unknown): string {
-  if (isApiError(error)) {
-    return `${error.kind}: ${error.message}`;
-  }
+import {
+  colors,
+  iconSizes,
+  spacing,
+  typography,
+} from "@/theme";
 
-  return "Unexpected error";
+const allStatuses = Object.keys(statusConfig) as ComplaintStatus[];
+
+const SAMPLE_STATE_HEIGHT = 360;
+const ICON_CELL_WIDTH = 72;
+
+type SectionProps = {
+  title: string;
+  children: ReactNode;
+};
+
+function Section({ title, children }: SectionProps) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {children}
+    </View>
+  );
 }
 
-export default function Index() {
+export default function HomeScreen() {
+  const [shouldFail, setShouldFail] = useState(
+    mockSettings.shouldFail,
+  );
+
   const {
     data,
-    error,
     isPending,
     isError,
     refetch,
   } = useComplaints();
 
-  const [shouldFail, setShouldFail] = useState(
-    mockSettings.shouldFail
-  );
+  const complaints = data ?? [];
+  const firstComplaint = complaints[0];
 
-  function toggleFailure() {
-    const nextValue = !mockSettings.shouldFail;
+  const toggleFailure = () => {
+    const next = !shouldFail;
 
-    mockSettings.shouldFail = nextValue;
-    setShouldFail(nextValue);
+    mockSettings.shouldFail = next;
+    setShouldFail(next);
 
     void refetch();
-  }
+  };
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={styles.content}
     >
-      <Text style={styles.heading}>
-        CivicPulse — API Test
+      {/* 1. Title */}
+      <Text style={styles.title}>
+        Component gallery
       </Text>
 
-      <View style={styles.switchSection}>
-        <Text>
-          Mock failure: {shouldFail ? "ON" : "OFF"}
-        </Text>
-
-        <Button
-          title={
-            shouldFail
-              ? "Turn failure OFF"
-              : "Turn failure ON"
-          }
-          onPress={toggleFailure}
-        />
-      </View>
-
-      {isPending ? (
-        <Text style={styles.message}>
-          Loading…
-        </Text>
-      ) : isError ? (
-        <View style={styles.errorSection}>
-          <Text style={styles.errorText}>
-            {describeError(error)}
+      {/* 2. Mock API */}
+      <Section title="Mock API">
+        <View style={styles.mockApiRow}>
+          <Text style={styles.body}>
+            Mock failure: {shouldFail ? "ON" : "OFF"}
           </Text>
 
           <Button
-            title="Try again"
-            onPress={() => {
-              void refetch();
+            label="Toggle failure"
+            variant="secondary"
+            onPress={toggleFailure}
+          />
+        </View>
+      </Section>
+
+      {/* 3. Complaints (live) */}
+      <Section title="Complaints (live)">
+        {isPending ? (
+          <View style={styles.stateViewSample}>
+            <StateView kind="loading" />
+          </View>
+        ) : isError ? (
+          <View style={styles.stateViewSample}>
+            <StateView
+              kind="error"
+              title="Could not load"
+              message="We could not load your complaints. Check your connection and try again."
+              onRetry={() => {
+                void refetch();
+              }}
+            />
+          </View>
+        ) : (
+          <View style={styles.complaintList}>
+            {complaints.map((complaint) => (
+              <ComplaintCard
+                key={complaint.id}
+                complaint={complaint}
+                onPress={() => {}}
+              />
+            ))}
+
+            {firstComplaint !== undefined ? (
+              <>
+                <Text style={styles.photoFailureLabel}>
+                  Photo fails to load
+                </Text>
+
+                <ComplaintCard
+                  complaint={{
+                    ...firstComplaint,
+                    photos: [
+                      "https://invalid.invalid/x.jpg",
+                    ],
+                  }}
+                  onPress={() => {}}
+                />
+              </>
+            ) : null}
+          </View>
+        )}
+      </Section>
+
+      {/* 4. Status badges */}
+      <Section title="Status badges (11)">
+        <View style={styles.badgeRow}>
+          {allStatuses.map((status) => (
+            <StatusBadge
+              key={status}
+              status={status}
+            />
+          ))}
+        </View>
+      </Section>
+
+      {/* 5. Skeleton cards */}
+      <Section title="Skeleton cards">
+        <View style={styles.complaintList}>
+          <ComplaintCardSkeleton />
+
+          <ComplaintCardSkeleton
+            lineWidth="54%"
+            badgeWidth={128}
+          />
+
+          <ComplaintCardSkeleton
+            lineWidth="76%"
+            badgeWidth={96}
+          />
+        </View>
+      </Section>
+
+      {/* 6. Buttons */}
+      <Section title="Buttons">
+        <View style={styles.buttonList}>
+          <Button
+            label="Primary"
+            onPress={() => {}}
+          />
+
+          <Button
+            label="Primary with plus"
+            icon="plus"
+            onPress={() => {}}
+          />
+
+          <Button
+            label="Secondary"
+            variant="secondary"
+            onPress={() => {}}
+          />
+
+          <Button
+            label="Secondary with reopen"
+            variant="secondary"
+            icon="reopen"
+            onPress={() => {}}
+          />
+
+          <Button
+            label="Sending…"
+            loading
+            onPress={() => {}}
+          />
+
+          <Button
+            label="Disabled"
+            disabled
+            onPress={() => {}}
+          />
+        </View>
+      </Section>
+
+      {/* 7. Empty state */}
+      <Section title="Empty state">
+        <View style={styles.stateViewSample}>
+          <StateView
+            kind="empty"
+            title="No complaints yet"
+            message="Report a problem in your compound and follow it here."
+            action={{
+              label: "New complaint",
+              icon: "plus",
+              onPress: () => {},
             }}
           />
         </View>
-      ) : (
-        <View>
-          <Text style={styles.sectionHeading}>
-            Complaints ({data?.length ?? 0})
-          </Text>
+      </Section>
 
-          {(data ?? []).map((complaint) => (
+      {/* 8. Icons */}
+      <Section title="Icons">
+        <View style={styles.iconGrid}>
+          {iconNames.map((name) => (
             <View
-              key={complaint.id}
-              style={styles.complaintRow}
+              key={name}
+              style={styles.iconCell}
             >
-              <Text style={styles.description}>
-                {complaint.description}
-              </Text>
+              <Icon
+                name={name}
+                size={iconSizes.lg}
+                color={colors.text}
+                spin={name === "spinner"}
+              />
 
-              <Text style={styles.status}>
-                {statusConfig[complaint.status].label}
+              <Text style={styles.iconLabel}>
+                {name}
               </Text>
             </View>
           ))}
         </View>
-      )}
+      </Section>
     </ScrollView>
   );
 }
@@ -114,54 +258,67 @@ export default function Index() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: colors.background,
   },
-
-  container: {
-    padding: 20,
-    paddingBottom: 40,
+  content: {
+    padding: spacing.lg,
+    gap: spacing.xxl,
   },
-
-  heading: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 20,
+  section: {
+    gap: spacing.md,
   },
-
-  switchSection: {
-    marginBottom: 20,
+  sectionTitle: {
+    ...typography.sectionTitle,
+    color: colors.text,
   },
-
-  sectionHeading: {
-    fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 12,
+  title: {
+    ...typography.title,
+    color: colors.text,
   },
-
-  message: {
-    fontSize: 16,
-    marginVertical: 15,
+  body: {
+    ...typography.body,
+    color: colors.text,
   },
-
-  errorSection: {
-    marginVertical: 15,
+  mockApiRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
   },
-
-  errorText: {
-    fontSize: 15,
-    marginBottom: 12,
+  stateViewSample: {
+    height: SAMPLE_STATE_HEIGHT,
   },
-
-  complaintRow: {
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  complaintList: {
+    gap: spacing.md,
   },
-
-  description: {
-    fontSize: 15,
+  photoFailureLabel: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
-
-  status: {
-    fontSize: 13,
-    marginTop: 5,
+  badgeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  buttonList: {
+    gap: spacing.md,
+  },
+  iconGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.md,
+  },
+  iconCell: {
+    width: ICON_CELL_WIDTH,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    padding: spacing.sm,
+  },
+  iconLabel: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: "center",
   },
 });
