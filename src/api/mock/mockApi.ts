@@ -63,6 +63,10 @@ export const mockApi: CivicPulseApi = {
     async list() {
       await simulateNetwork();
 
+      if (mockSettings.emptyList) {
+        return [];
+      }
+
       return complaints.map((item) => ({ ...item }));
     },
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/api";
-import type { ComplaintStatus } from "@/domain/complaint";
+import type { Complaint, ComplaintStatus } from "@/domain/complaint";
 
 // Shared query keys.
 export const complaintKeys = {
@@ -18,11 +18,29 @@ const POLLING_STATUSES: ComplaintStatus[] = [
   "ai_processing",
 ];
 
-// Fetch the complaint list.
+// Check whether a complaint is still being processed.
+function isBeingChecked(complaint: Complaint): boolean {
+  return POLLING_STATUSES.includes(complaint.status);
+}
+
+// Fetch the complaints list.
 export function useComplaints() {
   return useQuery({
     queryKey: complaintKeys.all,
     queryFn: () => api.complaints.list(),
+
+    refetchInterval: (query) => {
+      const complaints = query.state.data;
+
+      if (
+        complaints !== undefined &&
+        complaints.some(isBeingChecked)
+      ) {
+        return POLL_INTERVAL_MS;
+      }
+
+      return false;
+    },
   });
 }
 
@@ -37,7 +55,7 @@ export function useComplaint(id: string) {
 
       if (
         complaint !== undefined &&
-        POLLING_STATUSES.includes(complaint.status)
+        isBeingChecked(complaint)
       ) {
         return POLL_INTERVAL_MS;
       }

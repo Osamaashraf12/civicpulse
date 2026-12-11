@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import {
-    colors,
-    iconSizes,
-    spacing,
-    typography,
+  colors,
+  iconSizes,
+  spacing,
+  typography,
 } from "@/theme";
 
 import { Button } from "@/components/ui/Button";
@@ -30,6 +30,7 @@ type StateViewProps =
       title: string;
       message: string;
       onRetry: () => void;
+      isRetrying?: boolean;
     };
 
 type StateRingProps = {
@@ -94,6 +95,7 @@ export function StateView(props: StateViewProps) {
           <Button
             label="Try again"
             onPress={props.onRetry}
+            loading={props.isRetrying}
           />
         </View>
       ) : props.action !== undefined ? (

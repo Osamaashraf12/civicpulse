@@ -19,7 +19,6 @@ import {
 } from "@tanstack/react-query";
 
 // Keep splash screen visible while loading fonts.
-// This call belongs outside the component so it runs before the first render.
 void SplashScreen.preventAutoHideAsync();
 
 // Create one QueryClient for the entire application.
@@ -46,21 +45,25 @@ export default function RootLayout() {
       console.error("Unable to load Inter fonts:", fontError);
     }
 
-    // Hide the splash screen after loading succeeds or fails.
-    // If loading fails, the app can still open with the platform font.
+    // Hide splash screen after fonts load or fail.
     if (fontsLoaded || fontError) {
       void SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
 
-  // Do not render the app before font loading has finished.
+  // Wait for fonts before rendering the application.
   if (!fontsLoaded && !fontError) {
     return null;
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack />
+      <Stack>
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false }}
+        />
+      </Stack>
     </QueryClientProvider>
   );
 }

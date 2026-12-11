@@ -1,257 +1,206 @@
-import { useState, type ReactNode } from "react";
 import {
-  ScrollView,
+  FlatList,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 
+import {
+  useCallback,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  useFocusEffect,
+  useRouter,
+} from "expo-router";
+
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { DevControls } from "@/components/dev/DevControls";
+import { ActionBar } from "@/components/ui/ActionBar";
 import { Button } from "@/components/ui/Button";
-import { Icon, iconNames } from "@/components/ui/Icon";
 import { StateView } from "@/components/ui/StateView";
 
 import { ComplaintCard } from "@/components/complaint/ComplaintCard";
 import { ComplaintCardSkeleton } from "@/components/complaint/ComplaintCardSkeleton";
-import { StatusBadge } from "@/components/complaint/StatusBadge";
 
-import type { ComplaintStatus } from "@/domain/complaint";
-import { statusConfig } from "@/domain/statusConfig";
-
-import { mockSettings } from "@/api/mock/settings";
 import { useComplaints } from "@/hooks/complaints";
 
 import {
   colors,
-  iconSizes,
   spacing,
   typography,
 } from "@/theme";
 
-const allStatuses = Object.keys(statusConfig) as ComplaintStatus[];
+const HEADER_HEIGHT = 64;
 
-const SAMPLE_STATE_HEIGHT = 360;
-const ICON_CELL_WIDTH = 72;
+const SKELETON_ROWS = [
+  { lineWidth: "68%", badgeWidth: 112 },
+  { lineWidth: "54%", badgeWidth: 128 },
+  { lineWidth: "76%", badgeWidth: 96 },
+  { lineWidth: "60%", badgeWidth: 120 },
+  { lineWidth: "72%", badgeWidth: 108 },
+] as const;
 
-type SectionProps = {
-  title: string;
-  children: ReactNode;
-};
-
-function Section({ title, children }: SectionProps) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
-    </View>
-  );
-}
-
-export default function HomeScreen() {
-  const [shouldFail, setShouldFail] = useState(
-    mockSettings.shouldFail,
-  );
+export default function MyComplaintsScreen() {
+  const router = useRouter();
 
   const {
     data,
     isPending,
-    isError,
     refetch,
   } = useComplaints();
 
-  const complaints = data ?? [];
-  const firstComplaint = complaints[0];
+  // Controls the pull-to-refresh spinner.
+  const [isPulling, setIsPulling] = useState(false);
 
-  const toggleFailure = () => {
-    const next = !shouldFail;
+  // Remembers whether the screen has received its first focus.
+  const isFirstFocus = useRef(true);
 
-    mockSettings.shouldFail = next;
-    setShouldFail(next);
+  async function handlePullRefresh(): Promise<void> {
+    setIsPulling(true);
 
-    void refetch();
-  };
+    try {
+      await refetch();
+    } finally {
+      setIsPulling(false);
+    }
+  }
+
+  // Refresh when returning to this screen.
+  useFocusEffect(
+    useCallback(() => {
+      // Skip the initial focus when the screen first opens.
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+
+      void refetch();
+    }, [refetch])
+  );
+
+  function openNewComplaint(): void {
+    router.push("/new-complaint");
+  }
+
+  function openComplaint(id: string): void {
+    router.push({
+      pathname: "/complaint/[id]",
+      params: { id },
+    });
+  }
+
+  function renderContent() {
+    // 1. Initial loading state.
+    if (isPending) {
+      return (
+        <View
+          aria-busy={true}
+          style={[
+            styles.listContent,
+            styles.skeletonContainer,
+          ]}
+        >
+          {SKELETON_ROWS.map((row, index) => (
+            <ComplaintCardSkeleton
+              key={index}
+              lineWidth={row.lineWidth}
+              badgeWidth={row.badgeWidth}
+            />
+          ))}
+        </View>
+      );
+    }
+
+    // 2. Error state.
+    if (data === undefined) {
+      return (
+        <StateView
+          kind="error"
+          title="Could not load"
+          message="We could not load your complaints. Check your connection and try again."
+          onRetry={() => {
+            void refetch();
+          }}
+        />
+      );
+    }
+
+    // 3. Empty state.
+    if (data.length === 0) {
+      return (
+        <StateView
+          kind="empty"
+          title="No complaints yet"
+          message="Report a problem in your compound and follow it here."
+          action={{
+            label: "New complaint",
+            icon: "plus",
+            onPress: openNewComplaint,
+          }}
+        />
+      );
+    }
+
+    // 4. List state.
+    return (
+      <FlatList
+        data={data}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ComplaintCard
+            complaint={item}
+            onPress={() => openComplaint(item.id)}
+          />
+        )}
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isPulling}
+            onRefresh={handlePullRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      />
+    );
+  }
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-    >
-      {/* 1. Title */}
-      <Text style={styles.title}>
-        Component gallery
-      </Text>
+    <SafeAreaView style={styles.screen}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>
+          My complaints
+        </Text>
+      </View>
 
-      {/* 2. Mock API */}
-      <Section title="Mock API">
-        <View style={styles.mockApiRow}>
-          <Text style={styles.body}>
-            Mock failure: {shouldFail ? "ON" : "OFF"}
-          </Text>
+      {/* Development controls */}
+      {__DEV__ ? <DevControls /> : null}
 
+      {/* Main content */}
+      <View style={styles.content}>
+        {renderContent()}
+      </View>
+
+      {/* Bottom action bar */}
+      {isPending || (
+        data !== undefined && data.length > 0
+      ) ? (
+        <ActionBar>
           <Button
-            label="Toggle failure"
-            variant="secondary"
-            onPress={toggleFailure}
-          />
-        </View>
-      </Section>
-
-      {/* 3. Complaints (live) */}
-      <Section title="Complaints (live)">
-        {isPending ? (
-          <View style={styles.stateViewSample}>
-            <StateView kind="loading" />
-          </View>
-        ) : isError ? (
-          <View style={styles.stateViewSample}>
-            <StateView
-              kind="error"
-              title="Could not load"
-              message="We could not load your complaints. Check your connection and try again."
-              onRetry={() => {
-                void refetch();
-              }}
-            />
-          </View>
-        ) : (
-          <View style={styles.complaintList}>
-            {complaints.map((complaint) => (
-              <ComplaintCard
-                key={complaint.id}
-                complaint={complaint}
-                onPress={() => {}}
-              />
-            ))}
-
-            {firstComplaint !== undefined ? (
-              <>
-                <Text style={styles.photoFailureLabel}>
-                  Photo fails to load
-                </Text>
-
-                <ComplaintCard
-                  complaint={{
-                    ...firstComplaint,
-                    photos: [
-                      "https://invalid.invalid/x.jpg",
-                    ],
-                  }}
-                  onPress={() => {}}
-                />
-              </>
-            ) : null}
-          </View>
-        )}
-      </Section>
-
-      {/* 4. Status badges */}
-      <Section title="Status badges (11)">
-        <View style={styles.badgeRow}>
-          {allStatuses.map((status) => (
-            <StatusBadge
-              key={status}
-              status={status}
-            />
-          ))}
-        </View>
-      </Section>
-
-      {/* 5. Skeleton cards */}
-      <Section title="Skeleton cards">
-        <View style={styles.complaintList}>
-          <ComplaintCardSkeleton />
-
-          <ComplaintCardSkeleton
-            lineWidth="54%"
-            badgeWidth={128}
-          />
-
-          <ComplaintCardSkeleton
-            lineWidth="76%"
-            badgeWidth={96}
-          />
-        </View>
-      </Section>
-
-      {/* 6. Buttons */}
-      <Section title="Buttons">
-        <View style={styles.buttonList}>
-          <Button
-            label="Primary"
-            onPress={() => {}}
-          />
-
-          <Button
-            label="Primary with plus"
+            label="New complaint"
             icon="plus"
-            onPress={() => {}}
+            onPress={openNewComplaint}
           />
-
-          <Button
-            label="Secondary"
-            variant="secondary"
-            onPress={() => {}}
-          />
-
-          <Button
-            label="Secondary with reopen"
-            variant="secondary"
-            icon="reopen"
-            onPress={() => {}}
-          />
-
-          <Button
-            label="Sending…"
-            loading
-            onPress={() => {}}
-          />
-
-          <Button
-            label="Disabled"
-            disabled
-            onPress={() => {}}
-          />
-        </View>
-      </Section>
-
-      {/* 7. Empty state */}
-      <Section title="Empty state">
-        <View style={styles.stateViewSample}>
-          <StateView
-            kind="empty"
-            title="No complaints yet"
-            message="Report a problem in your compound and follow it here."
-            action={{
-              label: "New complaint",
-              icon: "plus",
-              onPress: () => {},
-            }}
-          />
-        </View>
-      </Section>
-
-      {/* 8. Icons */}
-      <Section title="Icons">
-        <View style={styles.iconGrid}>
-          {iconNames.map((name) => (
-            <View
-              key={name}
-              style={styles.iconCell}
-            >
-              <Icon
-                name={name}
-                size={iconSizes.lg}
-                color={colors.text}
-                spin={name === "spinner"}
-              />
-
-              <Text style={styles.iconLabel}>
-                {name}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </Section>
-    </ScrollView>
+        </ActionBar>
+      ) : null}
+    </SafeAreaView>
   );
 }
 
@@ -260,65 +209,36 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.xxl,
-  },
-  section: {
-    gap: spacing.md,
-  },
-  sectionTitle: {
-    ...typography.sectionTitle,
-    color: colors.text,
-  },
-  title: {
-    ...typography.title,
-    color: colors.text,
-  },
-  body: {
-    ...typography.body,
-    color: colors.text,
-  },
-  mockApiRow: {
+
+  header: {
+    height: HEADER_HEIGHT,
+    padding: spacing.sm,
+    paddingLeft: spacing.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+
+  headerTitle: {
+    ...typography.title,
+    color: colors.text,
+  },
+
+  content: {
+    flex: 1,
+  },
+
+  list: {
+    flex: 1,
+  },
+
+  listContent: {
+    paddingTop: spacing.xs,
+    paddingHorizontal: spacing.lg,
     gap: spacing.md,
   },
-  stateViewSample: {
-    height: SAMPLE_STATE_HEIGHT,
-  },
-  complaintList: {
-    gap: spacing.md,
-  },
-  photoFailureLabel: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
-  badgeRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  buttonList: {
-    gap: spacing.md,
-  },
-  iconGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.md,
-  },
-  iconCell: {
-    width: ICON_CELL_WIDTH,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    padding: spacing.sm,
-  },
-  iconLabel: {
-    ...typography.caption,
-    color: colors.textMuted,
-    textAlign: "center",
+
+  skeletonContainer: {
+    flex: 1,
   },
 });
