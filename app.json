@@ -34,7 +34,21 @@
         }
       ],
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CivicPulse uses your photos so you can add pictures to a complaint.",
+          "cameraPermission": "CivicPulse uses your camera so you can take a picture of the problem.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CivicPulse uses your location to place the pin where the problem is."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

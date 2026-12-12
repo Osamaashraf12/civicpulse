@@ -1,7 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/api";
-import type { Complaint, ComplaintStatus } from "@/domain/complaint";
+import type {
+  Complaint,
+  ComplaintStatus,
+  NewComplaintInput,
+} from "@/domain/complaint";
 
 // Shared query keys.
 export const complaintKeys = {
@@ -61,6 +69,29 @@ export function useComplaint(id: string) {
       }
 
       return false;
+    },
+  });
+}
+
+// Send a new complaint.
+export function useCreateComplaint() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: NewComplaintInput) =>
+      api.complaints.create(input),
+
+    onSuccess: (complaint) => {
+      // The details screen can show the new complaint right away.
+      queryClient.setQueryData(
+        complaintKeys.detail(complaint.id),
+        complaint
+      );
+
+      // Refresh the list in the background.
+      void queryClient.invalidateQueries({
+        queryKey: complaintKeys.all,
+      });
     },
   });
 }

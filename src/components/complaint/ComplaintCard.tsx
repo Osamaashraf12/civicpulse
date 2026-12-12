@@ -13,6 +13,7 @@ import type { Complaint } from "@/domain/complaint";
 import {
   colors,
   iconSizes,
+  opacity,
   radius,
   sizes,
   spacing,
@@ -26,7 +27,6 @@ type ComplaintCardProps = {
 };
 
 const TEXT_GAP = 6;
-const PRESSED_OPACITY = 0.85;
 const BORDER_WIDTH = 1;
 
 export function ComplaintCard({
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   pressed: {
-    opacity: PRESSED_OPACITY,
+    opacity: opacity.pressed,
   },
   thumbnail: {
     width: sizes.thumbnail,

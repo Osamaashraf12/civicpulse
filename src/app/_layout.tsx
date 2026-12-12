@@ -18,6 +18,8 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 
+import { DraftComplaintProvider } from "@/state/DraftComplaintContext";
+
 // Keep splash screen visible while loading fonts.
 void SplashScreen.preventAutoHideAsync();
 
@@ -58,12 +60,22 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack>
-        <Stack.Screen
-          name="index"
-          options={{ headerShown: false }}
-        />
-      </Stack>
+      <DraftComplaintProvider>
+        <Stack>
+          <Stack.Screen
+            name="index"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="new-complaint"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="location"
+            options={{ headerShown: false }}
+          />
+        </Stack>
+      </DraftComplaintProvider>
     </QueryClientProvider>
   );
 }

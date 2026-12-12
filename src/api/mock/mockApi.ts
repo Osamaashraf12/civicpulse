@@ -1,8 +1,9 @@
-import type { Complaint } from "@/domain/complaint";
+import type { Complaint, ComplaintStatus } from "@/domain/complaint";
 import type { Notification } from "@/domain/notification";
 
 import type { CivicPulseApi } from "@/api/contract";
 import { ApiError } from "@/domain/errors";
+import { DESCRIPTION_REQUIRED_MESSAGE } from "@/domain/newComplaintSchema";
 
 import {
   seedComplaints,
@@ -19,6 +20,33 @@ let complaints: Complaint[] = seedComplaints.map(
 let notifications: Notification[] = seedNotifications.map(
   (item) => ({ ...item })
 );
+
+// A new complaint starts as Submitted (FR-R-02).
+const INITIAL_STATUS: ComplaintStatus = "submitted";
+
+const ID_PREFIX = "c-";
+const TIMESTAMP_OFFSET_HOURS = 2;
+const MS_PER_HOUR = 60 * 60 * 1000;
+
+// Seed style: "c-07", one above the highest id in the list.
+function nextComplaintId(): string {
+  const highest = complaints.reduce((max, item) => {
+    const value = Number(item.id.slice(ID_PREFIX.length));
+
+    return Number.isNaN(value) ? max : Math.max(max, value);
+  }, 0);
+
+  return `${ID_PREFIX}${String(highest + 1).padStart(2, "0")}`;
+}
+
+// Seed style: "2026-12-05T08:15:00+02:00".
+function nowIso(): string {
+  const shifted = new Date(
+    Date.now() + TIMESTAMP_OFFSET_HOURS * MS_PER_HOUR
+  );
+
+  return `${shifted.toISOString().slice(0, 19)}+02:00`;
+}
 
 // Simulate a network request.
 async function simulateNetwork(): Promise<void> {
@@ -87,11 +115,38 @@ export const mockApi: CivicPulseApi = {
       return { ...complaint };
     },
 
-    create: async () => {
-      throw new ApiError(
-        "unknown",
-        "complaints.create is not implemented"
-      );
+    async create(input) {
+      await simulateNetwork();
+
+      const description = input.description.trim();
+
+      if (description.length === 0) {
+        throw new ApiError(
+          "validation",
+          DESCRIPTION_REQUIRED_MESSAGE,
+          { description: DESCRIPTION_REQUIRED_MESSAGE }
+        );
+      }
+
+      const timestamp = nowIso();
+
+      const complaint: Complaint = {
+        id: nextComplaintId(),
+        description,
+        status: INITIAL_STATUS,
+        photos: [...input.photoUris],
+        location: {
+          latitude: input.location.latitude,
+          longitude: input.location.longitude,
+        },
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+
+      // The list is newest first, so the new complaint goes to the front.
+      complaints = [complaint, ...complaints];
+
+      return { ...complaint };
     },
 
     sendInfo: async () => {

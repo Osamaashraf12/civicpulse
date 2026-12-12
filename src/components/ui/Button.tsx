@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
 import {
-    colors,
-    iconSizes,
-    radius,
-    sizes,
-    spacing,
-    typography,
+  colors,
+  iconSizes,
+  opacity,
+  radius,
+  sizes,
+  spacing,
+  typography,
 } from "@/theme";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -20,13 +21,18 @@ type ButtonProps = {
   icon?: IconName | undefined;
   loading?: boolean;
   disabled?: boolean;
+  // Red border for a secondary button that has a field error.
+  invalid?: boolean;
 };
 
-const PRESSED_OPACITY = 0.85;
 const LOADING_OPACITY = 0.9;
 const BORDER_WIDTH = 2;
 
-function getButtonColors(variant: ButtonVariant, isGrey: boolean) {
+function getButtonColors(
+  variant: ButtonVariant,
+  isGrey: boolean,
+  invalid: boolean
+) {
   const bg = isGrey
     ? colors.disabledBg
     : variant === "secondary"
@@ -40,7 +46,11 @@ function getButtonColors(variant: ButtonVariant, isGrey: boolean) {
       : colors.textOnPrimary;
 
   const borderColor =
-    variant === "secondary" && !isGrey ? colors.primary : bg;
+    variant === "secondary" && !isGrey
+      ? invalid
+        ? colors.status.danger.fg
+        : colors.primary
+      : bg;
 
   return { bg, fg, borderColor };
 }
@@ -52,10 +62,15 @@ export function Button({
   icon,
   loading = false,
   disabled = false,
+  invalid = false,
 }: ButtonProps) {
   // Loading takes priority over disabled styling.
   const isGrey = disabled && !loading;
-  const { bg, fg, borderColor } = getButtonColors(variant, isGrey);
+  const { bg, fg, borderColor } = getButtonColors(
+    variant,
+    isGrey,
+    invalid
+  );
   const isDisabled = disabled || loading;
 
   return (
@@ -111,7 +126,7 @@ const styles = StyleSheet.create({
   },
 
   pressed: {
-    opacity: PRESSED_OPACITY,
+    opacity: opacity.pressed,
   },
 
   loading: {

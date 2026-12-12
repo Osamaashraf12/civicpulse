@@ -101,6 +101,64 @@ const icons = {
             <Path d="M21 16l-5-5-8 8" />
         </>
     ),
+
+    // Back button
+    arrowLeft: (
+        <Path d="M19 12H5M12 19l-7-7 7-7" />
+    ),
+
+    // Add photo, Take a photo
+    camera: (
+        <>
+            <Path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+            <Circle cx="12" cy="13" r="3.5" />
+        </>
+    ),
+
+    // Warning banner
+    warning: (
+        <>
+            <Path d="M12 4l9.5 16h-19z" />
+            <Path d="M12 10v4M12 17.5v.01" />
+        </>
+    ),
+
+    // Choose location
+    mapPin: (
+        <>
+            <Path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+            <Circle cx="12" cy="10" r="2.5" />
+        </>
+    ),
+
+    // Error banner, field errors
+    alertCircle: (
+        <>
+            <Circle cx="12" cy="12" r="9" />
+            <Path d="M12 8v5M12 16.5v.01" />
+        </>
+    ),
+
+    // Remove photo, close sheet
+    close: (
+        <Path d="M6 6l12 12M18 6L6 18" />
+    ),
+
+    // Info banner
+    info: (
+        <>
+            <Circle cx="12" cy="12" r="9" />
+            <Path d="M12 11v5M12 8v.01" />
+        </>
+    ),
+
+    // Map load error
+    mapOff: (
+        <>
+            <Path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4z" />
+            <Path d="M9 4v13M15 7v13M2 2l20 20" />
+        </>
+    ),
 } as const;
 
 export type IconName = keyof typeof icons;
@@ -113,6 +171,7 @@ type IconProps = {
     spin?: boolean;
 };
 
+// Icons are decorative: the parent control carries the label.
 export function Icon({
     name,
     color,
@@ -159,6 +218,8 @@ export function Icon({
             strokeWidth={ICON_STROKE_WIDTH}
             strokeLinecap="round"
             strokeLinejoin="round"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
         >
             {icons[name]}
         </Svg>

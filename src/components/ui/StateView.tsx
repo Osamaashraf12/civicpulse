@@ -31,16 +31,19 @@ type StateViewProps =
       message: string;
       onRetry: () => void;
       isRetrying?: boolean;
+      // Replaces the default wifiOff icon.
+      icon?: IconName | undefined;
     };
 
 type StateRingProps = {
   kind: "empty" | "error";
+  icon?: IconName | undefined;
 };
 
 const RING_SIZE = 88;
 const BOTTOM_OFFSET = 40;
 
-function StateRing({ kind }: StateRingProps) {
+function StateRing({ kind, icon }: StateRingProps) {
   const isError = kind === "error";
 
   const backgroundColor = isError
@@ -51,7 +54,8 @@ function StateRing({ kind }: StateRingProps) {
     ? colors.status.danger.fg
     : colors.primary;
 
-  const iconName: IconName = isError ? "wifiOff" : "inbox";
+  const iconName: IconName =
+    icon ?? (isError ? "wifiOff" : "inbox");
 
   return (
     <View style={[styles.ring, { backgroundColor }]}>
@@ -84,7 +88,10 @@ export function StateView(props: StateViewProps) {
 
   return (
     <View style={styles.container}>
-      <StateRing kind={props.kind} />
+      <StateRing
+        kind={props.kind}
+        icon={props.kind === "error" ? props.icon : undefined}
+      />
 
       <Text style={styles.title}>{props.title}</Text>
 
