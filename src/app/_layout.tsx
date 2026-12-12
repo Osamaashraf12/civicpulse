@@ -74,6 +74,10 @@ export default function RootLayout() {
             name="location"
             options={{ headerShown: false }}
           />
+          <Stack.Screen
+            name="complaint/[id]"
+            options={{ headerShown: false }}
+          />
         </Stack>
       </DraftComplaintProvider>
     </QueryClientProvider>
