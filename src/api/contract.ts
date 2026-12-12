@@ -1,14 +1,13 @@
 import type {
-    Complaint,
-    NewComplaintInput,
+  Complaint,
+  NewComplaintInput,
+  SendInfoInput,
 } from "@/domain/complaint";
-
 import type { Notification } from "@/domain/notification";
-
 import type {
-    LoginInput,
-    RegisterInput,
-    Session,
+  LoginInput,
+  RegisterInput,
+  Session,
 } from "@/domain/session";
 
 export interface CivicPulseApi {
@@ -22,13 +21,7 @@ export interface CivicPulseApi {
     list(): Promise<Complaint[]>;
     get(id: string): Promise<Complaint>;
     create(input: NewComplaintInput): Promise<Complaint>;
-    sendInfo(
-      id: string,
-      input: {
-        reply: string;
-        photoUris: string[];
-      }
-    ): Promise<Complaint>;
+    sendInfo(id: string, input: SendInfoInput): Promise<Complaint>;
     confirmSolved(id: string): Promise<Complaint>;
     reopen(id: string, reason: string): Promise<Complaint>;
   };

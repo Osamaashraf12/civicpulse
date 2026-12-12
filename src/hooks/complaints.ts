@@ -9,6 +9,7 @@ import type {
   Complaint,
   ComplaintStatus,
   NewComplaintInput,
+  SendInfoInput,
 } from "@/domain/complaint";
 
 // Shared query keys.
@@ -93,5 +94,54 @@ export function useCreateComplaint() {
         queryKey: complaintKeys.all,
       });
     },
+  });
+}
+
+// Shows the changed complaint at once, then reloads the list and details.
+function useStoreComplaint() {
+  const queryClient = useQueryClient();
+
+  return (complaint: Complaint) => {
+    queryClient.setQueryData(
+      complaintKeys.detail(complaint.id),
+      complaint
+    );
+
+    // The "all" key is also the prefix of every detail key.
+    void queryClient.invalidateQueries({
+      queryKey: complaintKeys.all,
+    });
+  };
+}
+
+// Answer the admin's question.
+export function useSendInfo() {
+  const storeComplaint = useStoreComplaint();
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: SendInfoInput }) =>
+      api.complaints.sendInfo(id, input),
+    onSuccess: storeComplaint,
+  });
+}
+
+// Confirm that a resolved problem is fixed.
+export function useConfirmSolved() {
+  const storeComplaint = useStoreComplaint();
+
+  return useMutation({
+    mutationFn: (id: string) => api.complaints.confirmSolved(id),
+    onSuccess: storeComplaint,
+  });
+}
+
+// Ask to reopen a resolved complaint.
+export function useReopen() {
+  const storeComplaint = useStoreComplaint();
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      api.complaints.reopen(id, reason),
+    onSuccess: storeComplaint,
   });
 }

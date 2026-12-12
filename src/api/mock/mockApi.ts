@@ -2,6 +2,10 @@ import type { Complaint, ComplaintStatus } from "@/domain/complaint";
 import type { Notification } from "@/domain/notification";
 
 import type { CivicPulseApi } from "@/api/contract";
+import {
+  REOPEN_REASON_REQUIRED_MESSAGE,
+  REPLY_REQUIRED_MESSAGE,
+} from "@/domain/actionSchemas";
 import { ApiError } from "@/domain/errors";
 import { DESCRIPTION_REQUIRED_MESSAGE } from "@/domain/newComplaintSchema";
 
@@ -46,6 +50,51 @@ function nowIso(): string {
   );
 
   return `${shifted.toISOString().slice(0, 19)}+02:00`;
+}
+
+function findComplaint(id: string): Complaint {
+  const complaint = complaints.find((item) => item.id === id);
+
+  if (!complaint) {
+    throw new ApiError(
+      "not_found",
+      "We couldn't find that complaint. Go back to your complaints list and try again."
+    );
+  }
+
+  return complaint;
+}
+
+// Each resident action is only allowed from one status.
+function requireStatus(
+  complaint: Complaint,
+  status: ComplaintStatus
+): void {
+  if (complaint.status !== status) {
+    throw new ApiError(
+      "validation",
+      "This complaint has changed. Go back and open it again."
+    );
+  }
+}
+
+// A copy without the texts that belonged to the previous status.
+function withoutStatusDetails(complaint: Complaint): Complaint {
+  const copy = { ...complaint };
+
+  delete copy.statusReason;
+  delete copy.infoRequest;
+
+  return copy;
+}
+
+// Puts the new object in the list and returns a copy of it.
+function saveComplaint(updated: Complaint): Complaint {
+  complaints = complaints.map((item) =>
+    item.id === updated.id ? updated : item
+  );
+
+  return { ...updated };
 }
 
 // Simulate a network request.
@@ -101,18 +150,7 @@ export const mockApi: CivicPulseApi = {
     async get(id) {
       await simulateNetwork();
 
-      const complaint = complaints.find(
-        (item) => item.id === id
-      );
-
-      if (!complaint) {
-        throw new ApiError(
-          "not_found",
-          "We couldn't find that complaint. Go back to your complaints list and try again."
-        );
-      }
-
-      return { ...complaint };
+      return { ...findComplaint(id) };
     },
 
     async create(input) {
@@ -149,25 +187,73 @@ export const mockApi: CivicPulseApi = {
       return { ...complaint };
     },
 
-    sendInfo: async () => {
-      throw new ApiError(
-        "unknown",
-        "complaints.sendInfo is not implemented"
-      );
+    async sendInfo(id, input) {
+      await simulateNetwork();
+
+      const reply = input.reply.trim();
+
+      if (reply.length === 0) {
+        throw new ApiError("validation", REPLY_REQUIRED_MESSAGE, {
+          reply: REPLY_REQUIRED_MESSAGE,
+        });
+      }
+
+      const current = findComplaint(id);
+      requireStatus(current, "need_more_information");
+
+      const timestamp = nowIso();
+
+      const updated: Complaint = {
+        ...current,
+        status: "under_review",
+        photos: [...current.photos, ...input.photoUris],
+        updatedAt: timestamp,
+      };
+
+      if (current.infoRequest !== undefined) {
+        updated.infoRequest = {
+          ...current.infoRequest,
+          reply,
+          repliedAt: timestamp,
+        };
+      }
+
+      return saveComplaint(updated);
     },
 
-    confirmSolved: async () => {
-      throw new ApiError(
-        "unknown",
-        "complaints.confirmSolved is not implemented"
-      );
+    async confirmSolved(id) {
+      await simulateNetwork();
+
+      const current = findComplaint(id);
+      requireStatus(current, "resolved");
+
+      return saveComplaint({
+        ...withoutStatusDetails(current),
+        status: "closed",
+        updatedAt: nowIso(),
+      });
     },
 
-    reopen: async () => {
-      throw new ApiError(
-        "unknown",
-        "complaints.reopen is not implemented"
-      );
+    // The reason is checked but not stored: Complaint has no field for it.
+    async reopen(id, reason) {
+      await simulateNetwork();
+
+      if (reason.trim().length === 0) {
+        throw new ApiError(
+          "validation",
+          REOPEN_REASON_REQUIRED_MESSAGE,
+          { reason: REOPEN_REASON_REQUIRED_MESSAGE }
+        );
+      }
+
+      const current = findComplaint(id);
+      requireStatus(current, "resolved");
+
+      return saveComplaint({
+        ...withoutStatusDetails(current),
+        status: "reopened",
+        updatedAt: nowIso(),
+      });
     },
   },
 
