@@ -22,5 +22,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopWidth: 1,
     borderTopColor: colors.border,
+    // Space between two stacked actions.
+    gap: spacing.sm,
   },
 });

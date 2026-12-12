@@ -159,6 +159,11 @@ const icons = {
             <Path d="M9 4v13M15 7v13M2 2l20 20" />
         </>
     ),
+
+    // Photo viewer, next photo
+    chevronRight: (
+        <Path d="M9 5l7 7-7 7" />
+    ),
 } as const;
 
 export type IconName = keyof typeof icons;
