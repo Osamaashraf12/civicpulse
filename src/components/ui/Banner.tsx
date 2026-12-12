@@ -11,7 +11,7 @@ import {
     typography,
 } from "@/theme";
 
-export type BannerKind = "info" | "warning" | "error";
+export type BannerKind = "info" | "warning" | "error" | "success";
 
 type BannerProps = {
   kind: BannerKind;
@@ -34,18 +34,15 @@ const KIND_ICONS: Record<BannerKind, IconName> = {
   info: "info",
   warning: "warning",
   error: "alertCircle",
+  success: "checkCircle",
 };
 
-function getBannerColors(kind: BannerKind) {
-  const set =
-    kind === "info"
-      ? colors.status.info
-      : kind === "warning"
-        ? colors.status.warning
-        : colors.status.danger;
-
-  return { bg: set.bg, fg: set.fg, border: set.border };
-}
+const KIND_COLORS = {
+  info: colors.status.info,
+  warning: colors.status.warning,
+  error: colors.status.danger,
+  success: colors.status.success,
+} as const;
 
 export function Banner({
   kind,
@@ -53,7 +50,7 @@ export function Banner({
   action,
   floating = false,
 }: BannerProps) {
-  const { bg, fg, border } = getBannerColors(kind);
+  const { bg, fg, border } = KIND_COLORS[kind];
 
   return (
     <View

@@ -4,25 +4,18 @@ import { colors } from "@/theme";
 export type StatusColors = {
   bg: string;
   fg: string;
-  border?: string;
-  card?: string;
+  border: string;
+  card: string;
 };
 
+// Some sets have no border or card color. They get the neutral surface ones.
 export function getStatusColors(colorSet: StatusColorSet): StatusColors {
   const set = colors.status[colorSet];
 
-  const result: StatusColors = {
+  return {
     bg: set.bg,
     fg: set.fg,
+    border: "border" in set ? set.border : colors.border,
+    card: "card" in set ? set.card : colors.surface,
   };
-
-  if ("border" in set) {
-    result.border = set.border;
-  }
-
-  if ("card" in set) {
-    result.card = set.card;
-  }
-
-  return result;
 }

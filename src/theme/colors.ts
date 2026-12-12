@@ -16,6 +16,9 @@ export const colors = {
   mapPlaceholder: "#E9EFEA",
   skeleton: "#E4E8EC",
   skeletonHighlight: "#EEF1F3",
+  // Button and inactive dot on the dark photo viewer.
+  onDarkControl: "rgba(255, 255, 255, 0.18)",
+  onDarkDot: "rgba(255, 255, 255, 0.40)",
 
   // Status colors are grouped together into another object.
   status: {

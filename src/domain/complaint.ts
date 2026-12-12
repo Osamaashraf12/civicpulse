@@ -41,3 +41,9 @@ export type NewComplaintInput = {
   photoUris: string[];
   location: GeoPoint;
 };
+
+// The resident's answer to the admin's question.
+export type SendInfoInput = {
+  reply: string;
+  photoUris: string[];
+};

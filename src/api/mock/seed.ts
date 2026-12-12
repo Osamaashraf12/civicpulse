@@ -2,7 +2,7 @@ import type { Complaint } from "@/domain/complaint";
 import type { Notification } from "@/domain/notification";
 
 export const seedComplaints: Complaint[] = [
-  // 1. Submitted
+  // Submitted
   {
     id: "c-07",
     description: "Gate 1 barrier arm is stuck in the open position",
@@ -18,7 +18,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-05T08:15:00+02:00",
   },
 
-  // 2. AI Processing
+  // AI Processing
   {
     id: "c-01",
     description: "Street light is out next to Gate 2",
@@ -35,7 +35,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-04T10:32:00+02:00",
   },
 
-  // 3. Under Review
+  // Under Review
   {
     id: "c-02",
     description: "Water leaking from the ceiling of the Building 4 garage",
@@ -52,7 +52,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-02T11:20:00+02:00",
   },
 
-  // 4. Need More Information
+  // Need More Information
   {
     id: "c-03",
     description: "Broken bench near the children’s playground",
@@ -74,7 +74,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-01T15:05:00+02:00",
   },
 
-  // 5. Approved
+  // Approved
   {
     id: "c-08",
     description:
@@ -91,7 +91,21 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-01T10:00:00+02:00",
   },
 
-  // 6. Under Resolution
+  // Under Review, no pictures
+  {
+    id: "c-13",
+    description: "Broken tiles on the walkway in front of Building 1",
+    status: "under_review",
+    photos: [],
+    location: {
+      latitude: 30.0312,
+      longitude: 31.4712,
+    },
+    createdAt: "2026-11-29T11:15:00+02:00",
+    updatedAt: "2026-11-29T13:40:00+02:00",
+  },
+
+  // Under Resolution
   {
     id: "c-09",
     description: "The elevator in Building 2 stops between floors",
@@ -105,7 +119,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-11-30T12:30:00+02:00",
   },
 
-  // 7. Resolved
+  // Resolved
   {
     id: "c-04",
     description: "Garbage not collected behind Block C for three days",
@@ -121,7 +135,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-12-03T18:15:00+02:00",
   },
 
-  // 8. Rejected
+  // Rejected
   {
     id: "c-05",
     description: "Please repaint the inside of my apartment",
@@ -139,7 +153,23 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-11-17T10:02:00+02:00",
   },
 
-  // 9. Blocked
+  // Rejected, no reason given
+  {
+    id: "c-12",
+    description: "Please repaint my balcony railing",
+    status: "rejected",
+    photos: [
+      "https://picsum.photos/seed/balcony-railing/600/400",
+    ],
+    location: {
+      latitude: 30.0334,
+      longitude: 31.4699,
+    },
+    createdAt: "2026-11-15T12:20:00+02:00",
+    updatedAt: "2026-11-16T09:05:00+02:00",
+  },
+
+  // Blocked
   {
     id: "c-06",
     description: "Hello, just testing",
@@ -155,7 +185,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-11-12T16:48:00+02:00",
   },
 
-  // 10. Closed
+  // Closed
   {
     id: "c-10",
     description: "Lights in the Block A stairwell flicker",
@@ -171,7 +201,7 @@ export const seedComplaints: Complaint[] = [
     updatedAt: "2026-11-14T09:45:00+02:00",
   },
 
-  // 11. Reopened
+  // Reopened
   {
     id: "c-11",
     description: "Trash bins at the Block D entrance are overflowing",
