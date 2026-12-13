@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 import type { GeoPoint } from "@/domain/complaint";
+import { getFakeLocation } from "@/utils/compound";
 
 const POSITION_TIMEOUT_MS = 12000;
 const MAP_LOAD_TIMEOUT_MS = 15000;
@@ -53,6 +54,15 @@ export function useCurrentPosition(enabled: boolean): CurrentPosition {
 
     async function find(): Promise<void> {
       setState({ status: "finding" });
+
+      // Development only (EXPO_PUBLIC_FAKE_LOCATION): the device is not
+      // asked. getFakeLocation() is always null in release builds.
+      const fake = getFakeLocation();
+
+      if (fake !== null) {
+        setState({ status: "found", point: fake, accuracyMeters: null });
+        return;
+      }
 
       try {
         const permission =
