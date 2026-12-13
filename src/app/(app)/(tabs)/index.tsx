@@ -1,41 +1,29 @@
+import { useState } from "react";
 import {
   FlatList,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 
-import {
-  useCallback,
-  useRef,
-  useState,
-} from "react";
-
-import {
-  useFocusEffect,
-  useRouter,
-} from "expo-router";
-
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { DevControls } from "@/components/dev/DevControls";
-import { ActionBar } from "@/components/ui/ActionBar";
-import { Button } from "@/components/ui/Button";
-import { StateView } from "@/components/ui/StateView";
-
+import { AccountButton } from "@/components/account/AccountButton";
+import { AccountSheet } from "@/components/account/AccountSheet";
 import { ComplaintCard } from "@/components/complaint/ComplaintCard";
 import { ComplaintCardSkeleton } from "@/components/complaint/ComplaintCardSkeleton";
+import { DevControls } from "@/components/dev/DevControls";
+import { ActionBar } from "@/components/ui/ActionBar";
+import { Banner } from "@/components/ui/Banner";
+import { Button } from "@/components/ui/Button";
+import { StateView } from "@/components/ui/StateView";
+import { TabHeader } from "@/components/ui/TabHeader";
 
 import { useComplaints } from "@/hooks/complaints";
+import { usePullRefresh, useRefreshOnFocus } from "@/hooks/refresh";
 
-import {
-  colors,
-  spacing,
-  typography,
-} from "@/theme";
-
-const HEADER_HEIGHT = 64;
+import { colors, spacing } from "@/theme";
 
 const SKELETON_ROWS = [
   { lineWidth: "68%", badgeWidth: 112 },
@@ -47,41 +35,11 @@ const SKELETON_ROWS = [
 
 export default function MyComplaintsScreen() {
   const router = useRouter();
+  const { data, isPending, isRefetchError, refetch } = useComplaints();
+  const { isPulling, onPull } = usePullRefresh(refetch);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
 
-  const {
-    data,
-    isPending,
-    refetch,
-  } = useComplaints();
-
-  // Controls the pull-to-refresh spinner.
-  const [isPulling, setIsPulling] = useState(false);
-
-  // Remembers whether the screen has received its first focus.
-  const isFirstFocus = useRef(true);
-
-  async function handlePullRefresh(): Promise<void> {
-    setIsPulling(true);
-
-    try {
-      await refetch();
-    } finally {
-      setIsPulling(false);
-    }
-  }
-
-  // Refresh when returning to this screen.
-  useFocusEffect(
-    useCallback(() => {
-      // Skip the initial focus when the screen first opens.
-      if (isFirstFocus.current) {
-        isFirstFocus.current = false;
-        return;
-      }
-
-      void refetch();
-    }, [refetch])
-  );
+  useRefreshOnFocus(refetch);
 
   function openNewComplaint(): void {
     router.push("/new-complaint");
@@ -100,10 +58,7 @@ export default function MyComplaintsScreen() {
       return (
         <View
           aria-busy={true}
-          style={[
-            styles.listContent,
-            styles.skeletonContainer,
-          ]}
+          style={[styles.listContent, styles.skeletonContainer]}
         >
           {SKELETON_ROWS.map((row, index) => (
             <ComplaintCardSkeleton
@@ -162,7 +117,7 @@ export default function MyComplaintsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isPulling}
-            onRefresh={handlePullRefresh}
+            onRefresh={onPull}
             tintColor={colors.primary}
             colors={[colors.primary]}
           />
@@ -172,26 +127,36 @@ export default function MyComplaintsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>
-          My complaints
-        </Text>
-      </View>
+    // The tab bar handles the bottom inset.
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+      <TabHeader
+        title="My complaints"
+        action={<AccountButton onPress={() => setIsAccountOpen(true)} />}
+      />
 
       {/* Development controls */}
       {__DEV__ ? <DevControls /> : null}
 
+      {isRefetchError ? (
+        <View style={styles.banner}>
+          <Banner
+            kind="warning"
+            message="Could not refresh. Showing the last list we loaded."
+            action={{
+              label: "Try again",
+              onPress: () => {
+                void refetch();
+              },
+            }}
+          />
+        </View>
+      ) : null}
+
       {/* Main content */}
-      <View style={styles.content}>
-        {renderContent()}
-      </View>
+      <View style={styles.content}>{renderContent()}</View>
 
       {/* Bottom action bar */}
-      {isPending || (
-        data !== undefined && data.length > 0
-      ) ? (
+      {isPending || (data !== undefined && data.length > 0) ? (
         <ActionBar>
           <Button
             label="New complaint"
@@ -200,6 +165,11 @@ export default function MyComplaintsScreen() {
           />
         </ActionBar>
       ) : null}
+
+      <AccountSheet
+        visible={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -210,18 +180,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
 
-  header: {
-    height: HEADER_HEIGHT,
-    padding: spacing.sm,
-    paddingLeft: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  headerTitle: {
-    ...typography.title,
-    color: colors.text,
+  banner: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
   },
 
   content: {

@@ -1,5 +1,3 @@
-import { fontFamily } from "@/theme";
-
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -7,30 +5,35 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
-
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
-import {
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
-
-import { DraftComplaintProvider } from "@/state/DraftComplaintContext";
+import { AuthProvider, useAuth } from "@/auth/AuthProvider";
+import { queryClient } from "@/auth/queryClient";
+import { fontFamily } from "@/theme";
 
 // Keep splash screen visible while loading fonts.
 void SplashScreen.preventAutoHideAsync();
 
-// Create one QueryClient for the entire application.
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-    },
-  },
-});
+// Signed in: the (app) group. Loading or signed out: the (auth) group.
+function RootNavigator() {
+  const { status } = useAuth();
+  const isSignedIn = status === "signedIn";
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={isSignedIn} redirectTo="/login">
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn} redirectTo="/">
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -60,26 +63,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DraftComplaintProvider>
-        <Stack>
-          <Stack.Screen
-            name="index"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="new-complaint"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="location"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="complaint/[id]"
-            options={{ headerShown: false }}
-          />
-        </Stack>
-      </DraftComplaintProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
