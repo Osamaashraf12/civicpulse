@@ -7,19 +7,22 @@ import {
     type ReactNode,
 } from "react";
 
-import type { GeoPoint } from "@/domain/complaint";
+import { DEFAULT_CATEGORY } from "@/domain/categoryConfig";
+import type { ComplaintCategory, GeoPoint } from "@/domain/complaint";
 
 // Same field names as NewComplaintInput. Location is null until chosen.
 export type DraftComplaint = {
   description: string;
   photoUris: string[];
   location: GeoPoint | null;
+  category: ComplaintCategory;
 };
 
 const EMPTY_DRAFT: DraftComplaint = {
   description: "",
   photoUris: [],
   location: null,
+  category: DEFAULT_CATEGORY,
 };
 
 type DraftComplaintContextValue = {
@@ -27,6 +30,7 @@ type DraftComplaintContextValue = {
   setDescription: (description: string) => void;
   setPhotoUris: (photoUris: string[]) => void;
   setLocation: (location: GeoPoint | null) => void;
+  setCategory: (category: ComplaintCategory) => void;
   resetDraft: () => void;
 };
 
@@ -55,6 +59,10 @@ export function DraftComplaintProvider({
     setDraft((current) => ({ ...current, location }));
   }, []);
 
+  const setCategory = useCallback((category: ComplaintCategory) => {
+    setDraft((current) => ({ ...current, category }));
+  }, []);
+
   const resetDraft = useCallback(() => {
     setDraft(EMPTY_DRAFT);
   }, []);
@@ -65,9 +73,10 @@ export function DraftComplaintProvider({
       setDescription,
       setPhotoUris,
       setLocation,
+      setCategory,
       resetDraft,
     }),
-    [draft, setDescription, setPhotoUris, setLocation, resetDraft]
+    [draft, setDescription, setPhotoUris, setLocation, setCategory, resetDraft]
   );
 
   return (

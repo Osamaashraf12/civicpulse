@@ -36,10 +36,20 @@ export type Complaint = {
   updatedAt: string;
 };
 
+export type ComplaintCategory =
+  | "maintenance"
+  | "security"
+  | "cleaning"
+  | "noise"
+  | "electricity"
+  | "plumbing"
+  | "other";
+
 export type NewComplaintInput = {
   description: string;
   photoUris: string[];
   location: GeoPoint;
+  category?: ComplaintCategory;
 };
 
 // The resident's answer to the admin's question.

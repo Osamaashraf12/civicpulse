@@ -1,6 +1,7 @@
 import { API_URL } from "@/config";
 import type {
   Complaint,
+  ComplaintCategory,
   NewComplaintInput,
   ComplaintStatus,
 } from "@/domain/complaint";
@@ -14,7 +15,7 @@ import {
   notifiableBackendStatus,
 } from "@/api/http/statusMap";
 
-const CREATE_CATEGORY = "other";
+const DEFAULT_CREATE_CATEGORY: ComplaintCategory = "other";
 const CREATE_PRIORITY = "medium";
 const TITLE_MAX_LENGTH = 80;
 const EXCERPT_LENGTH = 60;
@@ -141,7 +142,7 @@ export function toCreateFields(
   return {
     title: deriveTitle(input.description),
     description: input.description.trim(),
-    category: CREATE_CATEGORY,
+    category: input.category ?? DEFAULT_CREATE_CATEGORY,
     priority: CREATE_PRIORITY,
     latitude: input.location.latitude.toFixed(7),
     longitude: input.location.longitude.toFixed(7),

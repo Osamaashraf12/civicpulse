@@ -11,11 +11,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { CategoryChips } from "@/components/complaint/CategoryChips";
 import { MapPreview } from "@/components/map/MapPreview";
 import { PhotoPicker } from "@/components/photo/PhotoPicker";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
+import { FieldError } from "@/components/ui/FieldError";
 import { FieldLabel } from "@/components/ui/FieldLabel";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { TextAreaField } from "@/components/ui/TextAreaField";
@@ -40,7 +42,7 @@ const MAP_HEIGHT_COMPACT = 112;
 export default function NewComplaintScreen() {
   const router = useRouter();
   const createComplaint = useCreateComplaint();
-  const { draft, setDescription, setPhotoUris, resetDraft } =
+  const { draft, setDescription, setPhotoUris, setCategory, resetDraft } =
     useDraftComplaint();
 
   const [sendFailed, setSendFailed] = useState(false);
@@ -133,6 +135,7 @@ export default function NewComplaintScreen() {
         description: values.description,
         photoUris: values.photoUris,
         location,
+        category: draft.category,
       });
 
       // Replace, so Back does not return to the form.
@@ -164,6 +167,8 @@ export default function NewComplaintScreen() {
   }
 
   const dim = sending ? styles.dimmed : undefined;
+  const locationError = errors.location?.message;
+  const hasLocation = draft.location !== null;
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -217,6 +222,16 @@ export default function NewComplaintScreen() {
           </View>
 
           <View style={[styles.field, dim]}>
+            <FieldLabel label="Category" />
+
+            <CategoryChips
+              value={draft.category}
+              onChange={setCategory}
+              disabled={sending}
+            />
+          </View>
+
+          <View style={[styles.field, dim]}>
             <FieldLabel label="Photos" hint="Optional" />
 
             <Controller
@@ -235,14 +250,19 @@ export default function NewComplaintScreen() {
             />
           </View>
 
-          <View style={dim}>
+          <View style={[styles.field, dim]}>
             <MapPreview
               location={draft.location}
               onChoose={() => router.push("/location")}
-              error={errors.location?.message}
+              error={hasLocation ? undefined : locationError}
               disabled={sending}
               height={compact ? MAP_HEIGHT_COMPACT : MAP_HEIGHT}
             />
+
+            {/* A chosen point that is refused gets its message here. */}
+            {hasLocation && locationError !== undefined ? (
+              <FieldError message={locationError} />
+            ) : null}
           </View>
         </ScrollView>
 
