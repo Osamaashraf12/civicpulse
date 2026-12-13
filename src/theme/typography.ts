@@ -54,4 +54,14 @@ export const typography = {
     fontSize: 13,
     lineHeight: 18,
   },
+  tabLabel: {
+    fontFamily: fontFamily.medium,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  tabLabelActive: {
+    fontFamily: fontFamily.bold,
+    fontSize: 13,
+    lineHeight: 18,
+  },
 } as const;

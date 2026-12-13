@@ -1,3 +1,4 @@
+export * from "./art";
 export * from "./colors";
 export * from "./glass";
 export * from "./motion";
