@@ -5,9 +5,13 @@ import {
 } from "@tanstack/react-query";
 
 import { api } from "@/api";
+import {
+  LIST_REFRESH_INTERVAL_MS,
+  POLL_INTERVAL_MS,
+  POLLING_STATUSES,
+} from "@/config";
 import type {
   Complaint,
-  ComplaintStatus,
   NewComplaintInput,
   SendInfoInput,
 } from "@/domain/complaint";
@@ -19,20 +23,13 @@ export const complaintKeys = {
   detail: (id: string) => ["complaints", id] as const,
 };
 
-const POLL_INTERVAL_MS = 3000;
-
-// Only these statuses need automatic polling.
-const POLLING_STATUSES: ComplaintStatus[] = [
-  "submitted",
-  "ai_processing",
-];
-
 // Check whether a complaint is still being processed.
 function isBeingChecked(complaint: Complaint): boolean {
   return POLLING_STATUSES.includes(complaint.status);
 }
 
-// Fetch the complaints list.
+// Fetch the complaints list. It polls while something is being checked.
+// Otherwise it refreshes on a slow interval in real mode only.
 export function useComplaints() {
   return useQuery({
     queryKey: complaintKeys.all,
@@ -48,7 +45,7 @@ export function useComplaints() {
         return POLL_INTERVAL_MS;
       }
 
-      return false;
+      return LIST_REFRESH_INTERVAL_MS;
     },
   });
 }
