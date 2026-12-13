@@ -24,3 +24,28 @@ export function formatDateTime(iso: string): string {
 
   return `${longDateFormatter.format(date)} · ${timeFormatter.format(date)}`;
 }
+
+// "Today, 6:15 PM", "Yesterday, 6:15 PM" or "Dec 2, 11:20 AM".
+// The year is added when it is not the current one.
+export function formatNotificationTime(
+  iso: string,
+  now: Date = new Date()
+): string {
+  const date = new Date(iso);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+
+  let day: string;
+
+  if (date.toDateString() === now.toDateString()) {
+    day = "Today";
+  } else if (date.toDateString() === yesterday.toDateString()) {
+    day = "Yesterday";
+  } else if (date.getFullYear() === now.getFullYear()) {
+    day = shortDateFormatter.format(date);
+  } else {
+    day = longDateFormatter.format(date);
+  }
+
+  return `${day}, ${timeFormatter.format(date)}`;
+}
