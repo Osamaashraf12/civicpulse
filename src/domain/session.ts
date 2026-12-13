@@ -18,4 +18,6 @@ export type RegisterInput = {
   name: string;
   email: string;
   password: string;
+  // Needed by the real backend. The mock ignores it.
+  phoneNumber?: string;
 };

@@ -10,6 +10,7 @@ import {
 import { StatusBadge } from "@/components/complaint/StatusBadge";
 import { Icon } from "@/components/ui/Icon";
 import type { Complaint } from "@/domain/complaint";
+import { statusConfig } from "@/domain/statusConfig";
 import {
   colors,
   iconSizes,
@@ -36,10 +37,15 @@ export function ComplaintCard({
   const [failed, setFailed] = useState(false);
 
   const photo = complaint.photos[0];
+  const date = formatShortDate(complaint.createdAt);
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${complaint.description}. ${
+        statusConfig[complaint.status].label
+      }. ${date}`}
+      accessibilityHint="Opens the complaint"
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -74,9 +80,7 @@ export function ComplaintCard({
         <View style={styles.metaRow}>
           <StatusBadge status={complaint.status} />
 
-          <Text style={styles.date}>
-            {formatShortDate(complaint.createdAt)}
-          </Text>
+          <Text style={styles.date}>{date}</Text>
         </View>
       </View>
     </Pressable>

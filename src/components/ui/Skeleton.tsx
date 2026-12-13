@@ -17,6 +17,7 @@ type SkeletonProps = {
 
 const DEFAULT_RADIUS = 6;
 
+// A placeholder block. It has no content, so screen readers skip it.
 export function Skeleton({
   width,
   height,
@@ -53,6 +54,8 @@ export function Skeleton({
 
   return (
     <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={[
         styles.base,
         {

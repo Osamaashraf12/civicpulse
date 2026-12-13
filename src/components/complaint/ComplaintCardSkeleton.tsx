@@ -26,7 +26,11 @@ export function ComplaintCardSkeleton({
   badgeWidth = 112,
 }: ComplaintCardSkeletonProps) {
   return (
-    <View style={styles.card}>
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.card}
+    >
       <Skeleton
         width={sizes.thumbnail}
         height={sizes.thumbnail}

@@ -42,6 +42,7 @@ type StateRingProps = {
 
 const RING_SIZE = 88;
 const BOTTOM_OFFSET = 40;
+const LOADING_LABEL = "Loading";
 
 function StateRing({ kind, icon }: StateRingProps) {
   const isError = kind === "error";
@@ -71,7 +72,14 @@ function StateRing({ kind, icon }: StateRingProps) {
 export function StateView(props: StateViewProps) {
   if (props.kind === "loading") {
     return (
-      <View style={styles.container}>
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={props.message ?? LOADING_LABEL}
+        accessibilityState={{ busy: true }}
+        accessibilityLiveRegion="polite"
+        style={styles.container}
+      >
         <Icon
           name="spinner"
           size={iconSizes.xl}
@@ -87,13 +95,15 @@ export function StateView(props: StateViewProps) {
   }
 
   return (
-    <View style={styles.container}>
+    <View accessibilityLiveRegion="polite" style={styles.container}>
       <StateRing
         kind={props.kind}
         icon={props.kind === "error" ? props.icon : undefined}
       />
 
-      <Text style={styles.title}>{props.title}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {props.title}
+      </Text>
 
       <Text style={styles.message}>{props.message}</Text>
 

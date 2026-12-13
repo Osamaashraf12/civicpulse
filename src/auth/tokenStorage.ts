@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import type { Session } from "@/domain/session";
 
 const SESSION_KEY = "civicpulse.session";
+const REFRESH_KEY = "civicpulse.refreshToken";
 
 function isSession(value: unknown): value is Session {
   if (typeof value !== "object" || value === null) {
@@ -20,6 +21,8 @@ function isSession(value: unknown): value is Session {
 }
 
 // The token is kept with its user, so the app can start without a request.
+// The refresh token (real backend only) has its own key and is removed
+// whenever the session is.
 export const tokenStorage = {
   async get(): Promise<Session | null> {
     const stored = await SecureStore.getItemAsync(SESSION_KEY);
@@ -41,7 +44,22 @@ export const tokenStorage = {
     return SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
   },
 
-  clear(): Promise<void> {
-    return SecureStore.deleteItemAsync(SESSION_KEY);
+  async clear(): Promise<void> {
+    await Promise.all([
+      SecureStore.deleteItemAsync(SESSION_KEY),
+      SecureStore.deleteItemAsync(REFRESH_KEY),
+    ]);
+  },
+
+  getRefreshToken(): Promise<string | null> {
+    return SecureStore.getItemAsync(REFRESH_KEY);
+  },
+
+  setRefreshToken(token: string): Promise<void> {
+    return SecureStore.setItemAsync(REFRESH_KEY, token);
+  },
+
+  clearRefreshToken(): Promise<void> {
+    return SecureStore.deleteItemAsync(REFRESH_KEY);
   },
 };

@@ -22,8 +22,10 @@ export type Account = {
 const TOKEN_PREFIX = "mock-token-";
 const USER_ID_PREFIX = "u-";
 const COMPLAINT_ID_PREFIX = "c-";
+const NOTIFICATION_ID_PREFIX = "n-";
 const TIMESTAMP_OFFSET_HOURS = 2;
 const MS_PER_HOUR = 60 * 60 * 1000;
+const SESSION_ENDED_MESSAGE = "Your session ended. Please log in again.";
 
 // In memory only: registered accounts are gone after an app reload.
 export const accounts: Account[] = [
@@ -53,6 +55,14 @@ export function nextComplaintId(): string {
   );
 
   return nextId(COMPLAINT_ID_PREFIX, ids);
+}
+
+export function nextNotificationId(): string {
+  const ids = accounts.flatMap((account) =>
+    account.notifications.map((item) => item.id)
+  );
+
+  return nextId(NOTIFICATION_ID_PREFIX, ids);
 }
 
 // A new account starts with no complaints and no notifications.
@@ -114,15 +124,19 @@ export async function startRequest(): Promise<Account> {
 
   await simulateNetwork();
 
+  // Dev panel switch: the session ends on the next request, once.
+  if (mockSettings.expireNextRequest) {
+    mockSettings.expireNextRequest = false;
+
+    throw new ApiError("unauthorized", SESSION_ENDED_MESSAGE);
+  }
+
   const account = accounts.find(
     (item) => toSession(item).token === session?.token
   );
 
   if (account === undefined) {
-    throw new ApiError(
-      "unauthorized",
-      "Your session ended. Please log in again."
-    );
+    throw new ApiError("unauthorized", SESSION_ENDED_MESSAGE);
   }
 
   return account;
