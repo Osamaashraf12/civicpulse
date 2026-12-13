@@ -143,3 +143,57 @@ Use a temporary `console.log` in any screen and remove it afterwards.
 - [ ] `mapPointToLatLng({ x: 500, y: 500 })` gives latitude 30.0275 and longitude 31.4729. `isInsideCompound` is true.
 - [ ] `isInsideCompound(mapPointToLatLng({ x: 5, y: 5 }))` is false. `isInsideCompound(mapPointToLatLng({ x: 98, y: 102 }))` is true.
 - [ ] With `EXPO_PUBLIC_FAKE_LOCATION=true` in a development run, `getFakeLocation()` gives the center. Without it, it gives null.
+
+## Part 5: screens on the real backend
+
+### Register
+
+- [ ] With `01012345678` in Phone number, the account is created.
+- [ ] With Phone number empty: "Enter your phone number." under the field, nothing is sent.
+- [ ] With 10 or 12 digits: "Enter your 11-digit phone number." under the field.
+- [ ] Real mode, a one-word name: "Enter your first and last name." under Name.
+- [ ] Login has no phone field and works as before.
+
+### Actions the backend cannot do
+
+Mock mode (`EXPO_PUBLIC_USE_MOCK=true`):
+
+- [ ] Resolved shows Confirm solved and Reopen, and both work.
+- [ ] Need More Information shows the Reply form, and sending works.
+
+Real mode:
+
+- [ ] Resolved shows its message, no Confirm solved, no Reopen, no empty action bar.
+- [ ] Need More Information, if it occurs, shows its message and no Reply form.
+
+### Category
+
+- [ ] Other is selected on a new complaint, and only one chip can be selected.
+- [ ] The chips wrap and each is easy to tap.
+- [ ] The chosen chip is still selected after Choose location and after the camera.
+- [ ] After a send, the next new complaint starts on Other.
+- [ ] Real mode: `/docs` shows the chosen category on the new complaint.
+- [ ] With the screen reader on, each chip reads its name and whether it is selected.
+
+### Location rule
+
+Reference values with the default bounds: lat 30.0294900, lng 31.4705684 is inside (near the north-west corner); lat 30.031, lng 31.470 is outside.
+
+- [ ] A pin inside the compound: Confirm works.
+- [ ] A pin outside: Confirm is disabled and "That spot is outside the compound. Move the pin inside it." shows.
+- [ ] Moving the pin back inside removes the message and enables Confirm.
+- [ ] Phone physically outside the compound (fake location off): no pin is placed, the same message shows, tapping inside works.
+- [ ] Permission denied: the location-off banner and Open Settings still show.
+- [ ] `EXPO_PUBLIC_FAKE_LOCATION=true` in `.env`, then `npx expo start -c`: the pin starts at the compound center.
+
+### Real-backend run-through
+
+- [ ] Register, then log in.
+- [ ] A wrong password shows "Email or password is not correct."
+- [ ] An admin account is refused with "This app is for residents."
+- [ ] Create a complaint with two photos. Both show on the details screen.
+- [ ] It reaches Under Review.
+- [ ] Admin accepts it in `/docs`: after a refresh it is Under Resolution and there is a notification.
+- [ ] Admin rejects another with a reason: the reason shows, without the text "Admin Override".
+- [ ] Backend stopped, app opened fresh: the network error view shows.
+- [ ] Phone offline with the list already loaded: the list stays on screen.
