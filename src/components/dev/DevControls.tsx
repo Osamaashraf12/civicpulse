@@ -1,113 +1,128 @@
-import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useFocusEffect, useRouter } from "expo-router";
-
+import { DevSettingsSection } from "@/components/dev/DevSettingsSection";
+import { DevStatusSection } from "@/components/dev/DevStatusSection";
 import { Button } from "@/components/ui/Button";
+import { USE_MOCK } from "@/config";
+import { colors, radius, sizes, spacing, typography } from "@/theme";
 
-import { mockSettings } from "@/api/mock/settings";
-import { complaintKeys } from "@/hooks/complaints";
+const SHEET_MAX_HEIGHT = "85%";
 
-import { spacing } from "@/theme";
-
-// No seed complaint has this id.
-const UNKNOWN_ID = "c-99";
-
+// Shown only in development with the mock API. The sections mount when the
+// sheet opens, so they always start from the current mock settings.
 export function DevControls() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-
-  const [shouldFail, setShouldFail] = useState(
-    mockSettings.shouldFail
-  );
-
-  const [emptyList, setEmptyList] = useState(
-    mockSettings.emptyList
-  );
-
-  // The panel on another screen may have changed the settings.
-  useFocusEffect(
-    useCallback(() => {
-      setShouldFail(mockSettings.shouldFail);
-      setEmptyList(mockSettings.emptyList);
-    }, [])
-  );
-
-  function toggleFail(): void {
-    const next = !shouldFail;
-
-    mockSettings.shouldFail = next;
-    setShouldFail(next);
+  if (!__DEV__ || !USE_MOCK) {
+    return null;
   }
 
-  function toggleEmpty(): void {
-    const next = !emptyList;
+  return <DevPanel />;
+}
 
-    mockSettings.emptyList = next;
-    setEmptyList(next);
-  }
+function DevPanel() {
+  const [open, setOpen] = useState(false);
 
-  function reload(): void {
-    void queryClient.resetQueries({
-      queryKey: complaintKeys.all,
-    });
-  }
-
-  function openUnknown(): void {
-    router.push({
-      pathname: "/complaint/[id]",
-      params: { id: UNKNOWN_ID },
-    });
+  function close(): void {
+    setOpen(false);
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.buttonContainer}>
-        <Button
-          label={`Fail: ${shouldFail ? "on" : "off"}`}
-          variant="secondary"
-          onPress={toggleFail}
-        />
-      </View>
+      <Button
+        label="Dev tools"
+        variant="secondary"
+        onPress={() => setOpen(true)}
+      />
 
-      <View style={styles.buttonContainer}>
-        <Button
-          label={`Empty: ${emptyList ? "on" : "off"}`}
-          variant="secondary"
-          onPress={toggleEmpty}
-        />
-      </View>
+      <Modal
+        visible={open}
+        transparent
+        animationType="slide"
+        onRequestClose={close}
+      >
+        <View style={styles.scrim}>
+          <View style={styles.sheet}>
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>
+                Dev tools
+              </Text>
 
-      <View style={styles.buttonContainer}>
-        <Button
-          label="Reset"
-          variant="secondary"
-          onPress={reload}
-        />
-      </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close dev tools"
+                onPress={close}
+                style={styles.close}
+              >
+                <Text style={styles.closeLabel}>Close</Text>
+              </Pressable>
+            </View>
 
-      <View style={styles.buttonContainer}>
-        <Button
-          label="Bad id"
-          variant="secondary"
-          onPress={openUnknown}
-        />
-      </View>
+            <ScrollView contentContainerStyle={styles.content}>
+              <DevSettingsSection onNavigate={close} />
+              <DevStatusSection />
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
-    gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.sm,
   },
 
-  // Widths follow the labels, which differ in length.
-  buttonContainer: {
-    flexGrow: 1,
+  scrim: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: colors.scrim,
+  },
+
+  sheet: {
+    maxHeight: SHEET_MAX_HEIGHT,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingTop: spacing.lg,
+  },
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+
+  title: {
+    ...typography.heading,
+    color: colors.text,
+  },
+
+  close: {
+    minHeight: sizes.touch,
+    minWidth: sizes.touch,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  closeLabel: {
+    ...typography.label,
+    color: colors.primary,
+  },
+
+  content: {
+    gap: spacing.xxl,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
 });
