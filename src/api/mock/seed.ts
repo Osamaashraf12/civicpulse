@@ -1,5 +1,16 @@
 import type { Complaint } from "@/domain/complaint";
 import type { Notification } from "@/domain/notification";
+import type { SessionUser } from "@/domain/session";
+
+// The one account that exists before anyone registers. It owns all seed data.
+export const seedUser: SessionUser = {
+  id: "u-01",
+  name: "Mariam Hassan",
+  email: "mariam@example.com",
+};
+
+// Mock only, not a real credential.
+export const seedPassword = "compound123";
 
 export const seedComplaints: Complaint[] = [
   // Submitted

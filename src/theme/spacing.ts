@@ -22,7 +22,10 @@ export const radius = {
 export const sizes = {
   touch: 48,
   control: 52,
+  // Pushed screens: back button and title (ScreenHeader).
   header: 56,
+  // Tab screens: large title, no back button.
+  headerLarge: 64,
   tabBar: 72,
   thumbnail: 72,
 } as const;
