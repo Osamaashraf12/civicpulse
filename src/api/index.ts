@@ -1,13 +1,20 @@
 import type { CivicPulseApi } from "@/api/contract";
+import { httpApi } from "@/api/http/httpApi";
 import { mockApi } from "@/api/mock/mockApi";
+import { API_URL, USE_MOCK } from "@/config";
 
-const isMockEnabled =
-  process.env.EXPO_PUBLIC_USE_MOCK === "true";
+function chooseApi(): CivicPulseApi {
+  if (USE_MOCK) {
+    return mockApi;
+  }
 
-if (!isMockEnabled) {
-  throw new Error(
-    "No API adapter is configured yet. The HTTP adapter arrives in step 16. Set EXPO_PUBLIC_USE_MOCK=true in your .env file."
-  );
+  if (API_URL.length === 0) {
+    throw new Error(
+      "EXPO_PUBLIC_API_URL is not set. Set it in your .env file, or set EXPO_PUBLIC_USE_MOCK=true to use the mock. Restart with: npx expo start -c"
+    );
+  }
+
+  return httpApi;
 }
 
-export const api: CivicPulseApi = mockApi;
+export const api: CivicPulseApi = chooseApi();
