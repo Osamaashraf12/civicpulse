@@ -1,10 +1,15 @@
 import { z } from "zod";
 
+import { isInsideCompound } from "@/utils/compound";
+
 export const DESCRIPTION_REQUIRED_MESSAGE =
   "Write a short description of the problem.";
 
 export const LOCATION_REQUIRED_MESSAGE =
   "Choose where the problem is.";
+
+export const LOCATION_OUTSIDE_MESSAGE =
+  "That spot is outside the compound. Move the pin inside it.";
 
 // Same field names as NewComplaintInput. Location is null until chosen.
 export const newComplaintSchema = z.object({
@@ -16,7 +21,11 @@ export const newComplaintSchema = z.object({
       longitude: z.number(),
     })
     .nullable()
-    .refine((value) => value !== null, LOCATION_REQUIRED_MESSAGE),
+    .refine((value) => value !== null, LOCATION_REQUIRED_MESSAGE)
+    .refine(
+      (value) => value === null || isInsideCompound(value),
+      LOCATION_OUTSIDE_MESSAGE
+    ),
 });
 
 // What the form holds while the person types (location can be null).

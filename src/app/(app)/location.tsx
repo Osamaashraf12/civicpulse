@@ -6,11 +6,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LocationMap } from "@/components/map/LocationMap";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
+import { FieldError } from "@/components/ui/FieldError";
 import { Icon } from "@/components/ui/Icon";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { StateView } from "@/components/ui/StateView";
-import { DEFAULT_MAP_POSITION } from "@/config";
 import type { GeoPoint } from "@/domain/complaint";
+import { LOCATION_OUTSIDE_MESSAGE } from "@/domain/newComplaintSchema";
 import { useCurrentPosition, useMapLoad } from "@/hooks/location";
 import { useDraftComplaint } from "@/state/DraftComplaintContext";
 import {
@@ -19,6 +20,7 @@ import {
     spacing,
     typography,
 } from "@/theme";
+import { COMPOUND_CENTER, isInsideCompound } from "@/utils/compound";
 
 const HINT_MESSAGE = "Drag the pin or tap the map where the problem is.";
 const OFF_MESSAGE =
@@ -73,11 +75,19 @@ export default function ChooseLocationScreen() {
   const current = useCurrentPosition(initialPin === null);
   const map = useMapLoad();
 
+  // A phone position outside the compound never becomes the pin.
   const currentPoint =
-    current.status === "found" ? current.point : null;
+    current.status === "found" && isInsideCompound(current.point)
+      ? current.point
+      : null;
+  const isFixRefused =
+    current.status === "found" && currentPoint === null;
   const pin = manualPin ?? currentPoint;
+  const isPinOutside = pin !== null && !isInsideCompound(pin);
+  const showOutsideMessage =
+    isPinOutside || (manualPin === null && isFixRefused);
   const isOnCurrentPosition =
-    manualPin === null && current.status === "found";
+    manualPin === null && currentPoint !== null;
   const isFinding = current.status === "finding";
   const isOff = current.status === "unavailable";
   const mapFailed = map.status === "failed";
@@ -91,7 +101,7 @@ export default function ChooseLocationScreen() {
   }
 
   function confirm(): void {
-    if (pin === null) {
+    if (pin === null || isPinOutside) {
       return;
     }
 
@@ -118,7 +128,7 @@ export default function ChooseLocationScreen() {
           <>
             <LocationMap
               key={map.attempt}
-              initialCenter={pin ?? DEFAULT_MAP_POSITION}
+              initialCenter={pin ?? COMPOUND_CENTER}
               pin={pin}
               accuracyMeters={
                 current.status === "found" && manualPin === null
@@ -165,10 +175,14 @@ export default function ChooseLocationScreen() {
           <Text style={styles.caption}>{ON_CURRENT_MESSAGE}</Text>
         ) : null}
 
+        {showOutsideMessage && !mapFailed ? (
+          <FieldError message={LOCATION_OUTSIDE_MESSAGE} />
+        ) : null}
+
         <Button
           label="Confirm"
           onPress={confirm}
-          disabled={pin === null || mapFailed}
+          disabled={pin === null || isPinOutside || mapFailed}
         />
       </View>
     </View>
