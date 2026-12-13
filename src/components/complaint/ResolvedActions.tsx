@@ -5,8 +5,8 @@ import { ReopenSheet } from "@/components/complaint/ReopenSheet";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { Button } from "@/components/ui/Button";
 import type { Complaint } from "@/domain/complaint";
-import { statusConfig } from "@/domain/statusConfig";
 import type { useConfirmSolved, useReopen } from "@/hooks/complaints";
+import { getResidentAction } from "@/utils/residentAction";
 
 type ResolvedActionsProps = {
   complaint: Complaint;
@@ -27,7 +27,7 @@ export function ResolvedActions({
   const [panel, setPanel] = useState<OpenPanel>(null);
 
   const isAvailable =
-    statusConfig[complaint.status].action === "confirm_or_reopen";
+    getResidentAction(complaint.status) === "confirm_or_reopen";
 
   return (
     <>

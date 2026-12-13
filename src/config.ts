@@ -3,6 +3,12 @@ import type { ComplaintStatus, GeoPoint } from "@/domain/complaint";
 // Env values are read as process.env.NAME so Expo can inline them.
 export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === "true";
 
+// The real backend cannot take a reply, confirm a solution or reopen.
+export const features = {
+  residentActions: USE_MOCK,
+  infoReply: USE_MOCK,
+} as const;
+
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "")
   .trim()
   .replace(/\/+$/, "");
@@ -19,8 +25,8 @@ export const SUPABASE_ANON_KEY = (
 export const FAKE_LOCATION =
   __DEV__ && process.env.EXPO_PUBLIC_FAKE_LOCATION === "true";
 
-// Center of the default compound bounds. The map opens here when the
-// phone location is not available.
+// Center of the default compound bounds. COMPOUND_CENTER in utils/compound
+// is the one that follows the EXPO_PUBLIC_MAP_* overrides.
 export const DEFAULT_MAP_POSITION: GeoPoint = {
   latitude: 30.0275,
   longitude: 31.4729,

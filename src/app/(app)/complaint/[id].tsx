@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { StateView } from "@/components/ui/StateView";
 import { isApiError } from "@/domain/errors";
-import { statusConfig } from "@/domain/statusConfig";
 import {
   useComplaint,
   useConfirmSolved,
@@ -19,6 +18,7 @@ import {
   useSendInfo,
 } from "@/hooks/complaints";
 import { colors, spacing } from "@/theme";
+import { getResidentAction } from "@/utils/residentAction";
 
 export default function ComplaintDetailsScreen() {
   const router = useRouter();
@@ -84,7 +84,7 @@ export default function ComplaintDetailsScreen() {
       );
     }
 
-    const { action } = statusConfig[data.status];
+    const action = getResidentAction(data.status);
     const onRetryRefresh = isRefetchError ? retry : undefined;
 
     if (action === "send_info") {
