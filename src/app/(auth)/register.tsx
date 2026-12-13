@@ -11,7 +11,7 @@ import { registerSchema } from "@/domain/authSchemas";
 import type { RegisterInput } from "@/domain/session";
 import { getFieldError } from "@/utils/getFieldError";
 
-const FIELDS = ["name", "email", "password"] as const;
+const FIELDS = ["name", "email", "phoneNumber", "password"] as const;
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -25,7 +25,7 @@ export default function RegisterScreen() {
     formState: { isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", phoneNumber: "", password: "" },
   });
 
   const submit = handleSubmit(async (values) => {
@@ -105,6 +105,23 @@ export default function RegisterScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="email"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="phoneNumber"
+        render={({ field, fieldState }) => (
+          <AuthField
+            label="Phone number"
+            placeholder="01012345678"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            editable={!isSubmitting}
+            keyboardType="number-pad"
+            autoComplete="tel"
           />
         )}
       />

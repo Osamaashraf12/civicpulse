@@ -10,6 +10,9 @@ import {
   MIN_PASSWORD_LENGTH,
   NAME_REQUIRED_MESSAGE,
   PASSWORD_TOO_SHORT_MESSAGE,
+  PHONE_INVALID_MESSAGE,
+  PHONE_PATTERN,
+  PHONE_REQUIRED_MESSAGE,
 } from "@/domain/authSchemas";
 import { ApiError } from "@/domain/errors";
 
@@ -27,6 +30,7 @@ export const mockAuth: CivicPulseApi["auth"] = {
 
     const name = input.name.trim();
     const email = input.email.trim().toLowerCase();
+    const phoneNumber = input.phoneNumber.trim();
     const fieldErrors: Record<string, string> = {};
 
     if (name.length === 0) {
@@ -37,6 +41,12 @@ export const mockAuth: CivicPulseApi["auth"] = {
       fieldErrors.email = EMAIL_REQUIRED_MESSAGE;
     } else if (findByEmail(email) !== undefined) {
       fieldErrors.email = EMAIL_TAKEN_MESSAGE;
+    }
+
+    if (phoneNumber.length === 0) {
+      fieldErrors.phoneNumber = PHONE_REQUIRED_MESSAGE;
+    } else if (!PHONE_PATTERN.test(phoneNumber)) {
+      fieldErrors.phoneNumber = PHONE_INVALID_MESSAGE;
     }
 
     if (input.password.length < MIN_PASSWORD_LENGTH) {
